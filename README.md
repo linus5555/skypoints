@@ -73,7 +73,10 @@ _(To be completed once the pipeline is built.)_
   database with SQL very close to Snowflake. It lets the solution run anywhere
   with no cloud account, while keeping the DDL Snowflake-friendly.
 - _(More to document as we go: how "latest record wins" is defined, how members
-  are matched across countries, how bad data is handled.)_
+  are matched across countries, how bad data is handled.)
+- Raw layer uses one table per source, with every data column typed as VARCHAR, so ingestion never fails on dirty values. Cleaning and typing are deferred to staging.
+- The database is organized into raw, staging, and target schemas, mirroring the three-layer design and keeping the structure Snowflake-friendly.
+- Audit columns (source_country, source_file, load_ts) are added to every raw table for traceability._
 
 ## Data Quality Issues Handled
 
