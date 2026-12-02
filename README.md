@@ -83,6 +83,9 @@ _(To be completed once the pipeline is built.)_
 - Age and Stale_Member are computed as of a reference date (a parameter, defaulting to today), so runs are deterministic and support point-in-time snapshots.
 - Age is NULL when DOB is missing; Stale_Member is NULL when flight date is missing.
 - Stale means strictly more than 90 days since the flight date.
+- Members are matched across countries on normalized name (UPPER(TRIM(name))), since per-file IDs are not globally unique. Assumption documented: name identifies a member across countries; production would use proper identity resolution.
+- "Latest record wins" ranks each member's records by flight_date (newest first), with enrollment_date then source_country as tie-breakers, and missing flight dates ranked last.
+- Each member appears in exactly one country target table, decided by their winning record's source country.
 ## Null Handling
 - Age is NULL when date of birth is missing (all USA members, and AUS Mike). We never guess an age.
 - Stale_Member is NULL when flight date is missing (none in this data, but we handle it anyway).
