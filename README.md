@@ -1,2 +1,84 @@
 # skypoints
 
+# SkyPoints Data Pipeline
+
+A data pipeline that unifies airline loyalty program membership data from three
+countries (Australia, India, USA) into a single, clean, queryable warehouse.
+
+## Problem
+
+Each country stores its member data in a different format, with different column
+names, different date formats, and different data quality issues. This makes it
+impossible to answer simple cross-country questions such as "how many Platinum
+members do we have worldwide?" or "which members have gone inactive?"
+
+This pipeline ingests the three sources, standardizes and cleans them, derives
+useful attributes (member age, inactivity flag), resolves members who have moved
+between countries, and produces per-country member tables plus a flattened view
+of reward redemptions.
+
+## Tech Stack
+
+- **Python:** pipeline and transformation logic
+- **DuckDB:** local analytical database, used as a Snowflake-compatible stand-in
+- **DBeaver:** visual SQL client for inspecting the database
+- **pytest:** automated tests
+- **Jupyter:** exploration and step-by-step documentation
+
+## Architecture
+
+The pipeline follows a three-layer design:
+
+1. **Raw / landing:** source files loaded as-is, nothing cleaned
+2. **Staging:** standardized, cleaned, and unified, with derived columns added
+3. **Target:** final per-country member tables
+
+_(Detailed diagram and explanation to be added as the build progresses.)_
+
+## Project Structure
+
+    skypoints/
+    ├── data/raw/         # original source files
+    ├── sql/              # DDL and transformation SQL (01_raw, 02_staging, 03_target)
+    ├── src/skypoints/    # Python pipeline code
+    ├── tests/            # pytest tests
+    ├── notebooks/        # exploration and explanation notebooks
+    ├── requirements.txt
+    └── README.md
+
+## Setup
+
+    # 1. Clone the repo
+    git clone https://github.com/linus5555/skypoints.git
+    cd skypoints
+
+    # 2. Create and activate a virtual environment
+    python -m venv .venv
+    .venv\Scripts\activate        # Windows
+
+    # 3. Install dependencies
+    pip install -r requirements.txt
+
+## How to Run
+
+_(To be completed once the pipeline is built.)_
+
+## Running Tests
+
+    pytest
+
+## Key Design Decisions
+
+- **DuckDB as a Snowflake stand-in:** DuckDB is a local analytical (columnar)
+  database with SQL very close to Snowflake. It lets the solution run anywhere
+  with no cloud account, while keeping the DDL Snowflake-friendly.
+- _(More to document as we go: how "latest record wins" is defined, how members
+  are matched across countries, how bad data is handled.)_
+
+## Data Quality Issues Handled
+
+_(To be documented during the data validation phase.)_
+
+## Assumptions
+
+_(To be documented as the build progresses.)_
