@@ -1,0 +1,30 @@
+[
+  {
+    "redemption_id": "R1001",
+    "member": { "country": "AUS", "member_id": "1" },
+    "redemption_date": "2022-09-15",
+    "channel": "app",
+    "items": [
+      { "reward_code": "LOUNGE",  "reward_name": "Lounge Access", "points": 5000 },
+      { "reward_code": "UPGRADE", "reward_name": "Seat Upgrade",  "points": 12000 }
+    ]
+  },
+  {
+    "redemption_id": "R1002",
+    "member": { "country": "IND", "member_id": "1" },
+    "redemption_date": "2022-04-02",
+    "channel": "web",
+    "items": [
+      { "reward_code": "FLIGHT", "reward_name": "Free Flight", "points": 25000 }
+    ]
+  },
+  {
+    "redemption_id": "R1003",
+    "member": { "country": "USA", "member_id": "2" },
+    "redemption_date": "2022-01-20",
+    "channel": "app",
+    "items": [
+      { "reward_code": "BAGGAGE", "reward_name": "Extra Baggage", "points": 3000 }
+    ]
+  }
+]
