@@ -88,6 +88,7 @@ _(To be completed once the pipeline is built.)_
 - Each member appears in exactly one country target table, decided by their winning record's source country.
 - No redemption JSON was provided, so a representative semi-structured sample was created (a nested member object and an items array) and documented as an assumption.
 - The feed is flattened to one row per redeemed item, keyed by member_country and member_id for joining back to members.
+- A validation suite checks mandatory fields, key-column uniqueness, valid tier codes, date sanity, and unparseable dates (by comparing raw to staging). Each check returns offending rows and is reported by severity.
 ## Null Handling
 - Age is NULL when date of birth is missing (all USA members, and AUS Mike). We never guess an age.
 - Stale_Member is NULL when flight date is missing (none in this data, but we handle it anyway).
