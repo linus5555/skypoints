@@ -1,0 +1,6 @@
+duckdb
+pandas
+openpyxl
+pytest
+jupyterlab
+ipykernel
