@@ -77,6 +77,9 @@ _(To be completed once the pipeline is built.)_
 - Raw layer uses one table per source, with every data column typed as VARCHAR, so ingestion never fails on dirty values. Cleaning and typing are deferred to staging.
 - The database is organized into raw, staging, and target schemas, mirroring the three-layer design and keeping the structure Snowflake-friendly.
 - Audit columns (source_country, source_file, load_ts) are added to every raw table for traceability._
+- Staging is a single unified table across all countries, with a source_country column preserving origin.
+- Dates are parsed into real DATE types in staging; missing or invalid dates become NULL rather than failing the load.
+- India's account_type (Individual/Corporate) is preserved as a nullable column, empty for the other countries.
 
 ## Data Quality Issues Handled
 
