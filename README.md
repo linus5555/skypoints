@@ -61,7 +61,16 @@ _(Detailed diagram and explanation to be added as the build progresses.)_
 
 ## How to Run
 
-_(To be completed once the pipeline is built.)_
+Build the entire warehouse from the source files with one command:
+
+    python run_pipeline.py
+
+This runs every stage in order (raw, staging, derived columns, target, redemptions,
+validations) and prints a data-quality report. The result is a DuckDB database file,
+`skypoints.duckdb`, which you can open in DBeaver.
+
+To explore each stage interactively, the notebooks in `notebooks/` walk through the
+pipeline step by step.
 
 ## Running Tests
 
@@ -96,11 +105,20 @@ _(To be completed once the pipeline is built.)_
 
 ## Data Quality Issues Handled
 
-_(To be documented during the data validation phase.)_
+- Three date formats: ISO text (AUS), datetime (IND), integer MMDDYYYY (USA), all parsed to real dates.
+- Invalid dates (e.g. 2021-13-13) are captured as NULL instead of crashing the load, and flagged by a validation.
+- Missing values: USA members and AUS Mike have no date of birth, so age is left NULL rather than guessed.
+- Inconsistent schemas: different column names, column sets, and file formats, unified in staging.
+- Per-country IDs that are not globally unique, handled by matching on normalized name.
+- Duplicate members across countries (moved members), resolved by latest-record-wins.
 
 ## Assumptions
 
-_(To be documented as the build progresses.)_
+- Members are matched across countries on normalized name, since per-file IDs are not globally unique. Production would use stronger identity resolution.
+- "Latest" is defined by flight date, with enrollment date and source country as tie-breakers.
+- The reference date for age and staleness defaults to today and is a parameter.
+- No redemption JSON was provided, so a representative semi-structured sample was created.
+- Tier codes PLT, GLD, SLV map to Platinum, Gold, Silver.
 
 ## Redemptions
 
@@ -116,3 +134,34 @@ The `staging.member_redemptions` view performs this join. A LEFT JOIN keeps unma
 redemptions visible as orphans for data-quality review. To attribute redemptions to a
 member's current country after a move, join one step further through the resolved
 identity (`staging.resolved_members`, matched on normalized name).
+
+## Architecture
+
+The pipeline follows a layered (medallion) design: raw, then staging, then target.
+
+```mermaid
+flowchart TD
+    AUS[AUS.csv]
+    USA[USA.xlsx]
+    IND[IND.xlsx]
+    JSON[redemptions.json]
+
+    AUS --> RAW
+    USA --> RAW
+    IND --> RAW
+
+    RAW[Raw layer: per-source tables, all text, unmodified]
+    RAW --> STG[Staging: unified and typed, dates parsed, age and stale added]
+
+    STG --> TGT[Target: per-country tables, latest-record-wins]
+    STG --> VAL[Validations: mandatory, unique, data issues]
+
+    JSON --> RED[Redemptions: flattened to one row per item]
+    RED -->|join on country + member_id| STG
+```
+
+- **Raw** keeps each source file exactly as it arrived, so dirty data never breaks the load.
+- **Staging** unifies all three countries, parses the dates, and adds the derived columns.
+- **Target** splits members into per-country tables, resolving moved members by latest flight.
+- **Redemptions** are flattened from JSON and join back to members on country and id.
+- **Validations** run against staging to catch data issues.
