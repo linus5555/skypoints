@@ -100,3 +100,18 @@ _(To be documented during the data validation phase.)_
 ## Assumptions
 
 _(To be documented as the build progresses.)_
+
+## Redemptions
+
+The semi-structured JSON feed is flattened to one row per redeemed item
+(`staging.redemptions`), with the nested member object and items array pulled flat.
+
+Joining back to members: each redemption references `member_country` and `member_id`,
+which map to `source_country` and `source_member_id` in `staging.members`:
+
+    redemptions.(member_country, member_id) = members.(source_country, source_member_id)
+
+The `staging.member_redemptions` view performs this join. A LEFT JOIN keeps unmatched
+redemptions visible as orphans for data-quality review. To attribute redemptions to a
+member's current country after a move, join one step further through the resolved
+identity (`staging.resolved_members`, matched on normalized name).
