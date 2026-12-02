@@ -80,6 +80,13 @@ _(To be completed once the pipeline is built.)_
 - Staging is a single unified table across all countries, with a source_country column preserving origin.
 - Dates are parsed into real DATE types in staging; missing or invalid dates become NULL rather than failing the load.
 - India's account_type (Individual/Corporate) is preserved as a nullable column, empty for the other countries.
+- Age and Stale_Member are computed as of a reference date (a parameter, defaulting to today), so runs are deterministic and support point-in-time snapshots.
+- Age is NULL when DOB is missing; Stale_Member is NULL when flight date is missing.
+- Stale means strictly more than 90 days since the flight date.
+## Null Handling
+- Age is NULL when date of birth is missing (all USA members, and AUS Mike). We never guess an age.
+- Stale_Member is NULL when flight date is missing (none in this data, but we handle it anyway).
+- 
 
 ## Data Quality Issues Handled
 
